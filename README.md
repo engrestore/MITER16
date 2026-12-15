@@ -127,6 +127,7 @@ After a check, `$r6` holds `EEEE` (equivalent) or `DDDD` (different), and `$r5` 
 ├── constraints/
 │   └── nexys_a7.xdc
 └──
+```
 
 ## Getting Started
 
