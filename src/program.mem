@@ -1,0 +1,123 @@
+40FE  // 0000: start:  lw   $r1, -2($r0)       # switches
+210F  // 0001: addi $r2, $r0, 15
+0512  // 0002: and  $r1, $r1, $r2      # pair = SW[3:0]
+4490  // 0003: lw   $r1, 16($r1)       # descriptor = pair_table[pair]   (table at 0x10)
+6082  // 0004: sw   $r1, 2($r0)
+4500  // 0005: lw   $r2, 0($r1)        # n = number of inputs
+6103  // 0006: sw   $r2, 3($r0)
+2181  // 0007: addi $r3, $r0, 1        # mask = (1 << n) - 1
+0D39  // 0008: sll  $r3, $r3, $r2
+2DFF  // 0009: addi $r3, $r3, -1
+6186  // 000A: sw   $r3, 6($r0)
+2181  // 000B: addi $r3, $r0, 1        # blocks = 1, or 1 << (n - 4) when n > 4
+2A7C  // 000C: addi $r4, $r2, -4
+0258  // 000D: slt  $r5, $r0, $r4
+9401  // 000E: beq  $r5, $r0, nb_done
+0E39  // 000F: sll  $r3, $r3, $r4
+6181  // 0010: nb_done: sw  $r3, 1($r0)
+6000  // 0011: sw   $r0, 0($r0)        # block = 0
+607F  // 0012: sw   $r0, -1($r0)       # LEDs off while searching
+4082  // 0013: block:  lw   $r1, 2($r0)        # descriptor
+4508  // 0014: lw   $r2, 8($r1)        # signal table base (address of x0)
+4183  // 0015: lw   $r3, 3($r0)        # n
+2200  // 0016: addi $r4, $r0, 0        # i = 0
+918E  // 0017: in_loop: beq $r4, $r3, in_done
+32FC  // 0018: addi $r5, $r4, -4
+1468  // 0019: slt  $r6, $r5, $r0      # i < 4 ?
+9802  // 001A: beq  $r6, $r0, in_hi
+5308  // 001B: lw   $r6, 8($r4)        #   xi = pattern[i]            (patterns at 0x08)
+C022  // 001C: j    in_store
+4300  // 001D: in_hi:  lw   $r6, 0($r0)        #   xi = bit (i-4) of block, spread to 16 lanes
+1AEA  // 001E: srl  $r6, $r6, $r5
+2381  // 001F: addi $r7, $r0, 1
+1BE2  // 0020: and  $r6, $r6, $r7
+0361  // 0021: sub  $r6, $r0, $r6      #   0 -> 0x0000, 1 -> 0xFFFF
+0A50  // 0022: in_store: add $r5, $r2, $r4
+7700  // 0023: sw   $r6, 0($r5)        # signal[base + i] = xi
+3201  // 0024: addi $r4, $r4, 1
+C017  // 0025: j    in_loop
+4082  // 0026: lw   $r1, 2($r0)        # evaluate circuit A
+4502  // 0027: lw   $r2, 2($r1)
+4583  // 0028: lw   $r3, 3($r1)
+E05B  // 0029: jal  eval
+4082  // 002A: lw   $r1, 2($r0)        # evaluate circuit B
+4505  // 002B: lw   $r2, 5($r1)
+4586  // 002C: lw   $r3, 6($r1)
+E05B  // 002D: jal  eval
+4082  // 002E: lw   $r1, 2($r0)
+4504  // 002F: lw   $r2, 4($r1)        # output list A
+4587  // 0030: lw   $r3, 7($r1)        # output list B
+4601  // 0031: lw   $r4, 1($r1)        # number of outputs
+2300  // 0032: addi $r6, $r0, 0        # diff = 0
+900A  // 0033: m_loop: beq  $r4, $r0, m_done
+4A80  // 0034: lw   $r5, 0($r2)
+5680  // 0035: lw   $r5, 0($r5)        # out_A[j]
+4C80  // 0036: lw   $r1, 0($r3)
+4480  // 0037: lw   $r1, 0($r1)        # out_B[j]
+14D4  // 0038: xor  $r5, $r5, $r1
+1AE3  // 0039: or   $r6, $r6, $r5      # diff |= out_A XOR out_B
+2901  // 003A: addi $r2, $r2, 1
+2D81  // 003B: addi $r3, $r3, 1
+327F  // 003C: addi $r4, $r4, -1
+C033  // 003D: j    m_loop
+B80A  // 003E: m_done: bne  $r6, $r0, found
+4080  // 003F: lw   $r1, 0($r0)        # next block
+2481  // 0040: addi $r1, $r1, 1
+6080  // 0041: sw   $r1, 0($r0)
+4101  // 0042: lw   $r2, 1($r0)
+8501  // 0043: beq  $r1, $r2, equal    # searched every block: equivalent
+C013  // 0044: j    block
+408D  // 0045: equal:  lw   $r1, 13($r0)       # LED14
+60FF  // 0046: sw   $r1, -1($r0)
+430E  // 0047: lw   $r6, 14($r0)       # $r6 = EEEE
+C048  // 0048: eq_halt: j   eq_halt
+2080  // 0049: found:  addi $r1, $r0, 0        # lane = lowest 1 bit of diff
+2101  // 004A: addi $r2, $r0, 1
+1932  // 004B: f_loop: and  $r3, $r6, $r2
+AC03  // 004C: bne  $r3, $r0, f_done
+196A  // 004D: srl  $r6, $r6, $r2
+2481  // 004E: addi $r1, $r1, 1
+C04B  // 004F: j    f_loop
+4180  // 0050: f_done: lw   $r3, 0($r0)        # counterexample = (block << 4) | lane
+2204  // 0051: addi $r4, $r0, 4
+0E39  // 0052: sll  $r3, $r3, $r4
+0CB3  // 0053: or   $r3, $r3, $r1
+4206  // 0054: lw   $r4, 6($r0)
+0E52  // 0055: and  $r5, $r3, $r4      # keep only the n real input bits
+420C  // 0056: lw   $r4, 12($r0)       # LED15
+1643  // 0057: or   $r4, $r5, $r4
+627F  // 0058: sw   $r4, -1($r0)       # LEDs = LED15 | counterexample
+430F  // 0059: lw   $r6, 15($r0)       # $r6 = DDDD
+C05A  // 005A: diff_halt: j diff_halt
+8C1E  // 005B: eval:   beq  $r3, $r0, ev_done
+4880  // 005C: lw   $r1, 0($r2)        # type
+4A01  // 005D: lw   $r4, 1($r2)
+5200  // 005E: lw   $r4, 0($r4)        # A (16 lanes)
+4A82  // 005F: lw   $r5, 2($r2)
+5680  // 0060: lw   $r5, 0($r5)        # B (16 lanes)
+840A  // 0061: beq  $r1, $r0, g_and
+24FF  // 0062: addi $r1, $r1, -1
+840A  // 0063: beq  $r1, $r0, g_or
+24FF  // 0064: addi $r1, $r1, -1
+840A  // 0065: beq  $r1, $r0, g_xor
+24FF  // 0066: addi $r1, $r1, -1
+840A  // 0067: beq  $r1, $r0, g_nand
+24FF  // 0068: addi $r1, $r1, -1
+840A  // 0069: beq  $r1, $r0, g_nor
+12C7  // 006A: xnor $r4, $r4, $r5      # type 5
+C075  // 006B: j    g_store
+12C2  // 006C: g_and:  and  $r4, $r4, $r5
+C075  // 006D: j    g_store
+12C3  // 006E: g_or:   or   $r4, $r4, $r5
+C075  // 006F: j    g_store
+12C4  // 0070: g_xor:  xor  $r4, $r4, $r5
+C075  // 0071: j    g_store
+12C6  // 0072: g_nand: nand $r4, $r4, $r5
+C075  // 0073: j    g_store
+12C5  // 0074: g_nor:  nor  $r4, $r4, $r5
+4B03  // 0075: g_store: lw  $r6, 3($r2)        # destination address
+7A00  // 0076: sw   $r4, 0($r6)
+2904  // 0077: addi $r2, $r2, 4
+2DFF  // 0078: addi $r3, $r3, -1
+C05B  // 0079: j    eval
+1C0C  // 007A: ev_done: jr  $r7

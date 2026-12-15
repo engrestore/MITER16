@@ -1,0 +1,148 @@
+0000
+0000
+0000
+0000
+0000
+0000
+0000
+0000
+AAAA  // 008: pattern x0
+CCCC  // 009: pattern x1
+F0F0  // 00A: pattern x2
+FF00  // 00B: pattern x3
+8000  // 00C: LED15 = different
+4000  // 00D: LED14 = equivalent
+EEEE  // 00E: status: equivalent
+DDDD  // 00F: status: different
+0020  // 010: SW=0 -> pair 0
+0029  // 011: SW=1 -> pair 1
+0032  // 012: SW=2 -> pair 2
+003B  // 013: SW=3 -> pair 3
+0002  // 020: pair 0 n inputs: ~(A+B) vs ~A.~B
+0001  // 021: pair 0 n outputs
+0044  // 022: pair 0 gates A
+0001  // 023: pair 0 gate count A
+0048  // 024: pair 0 outputs A
+004F  // 025: pair 0 gates B
+0003  // 026: pair 0 gate count B
+005B  // 027: pair 0 outputs B
+0049  // 028: pair 0 signal table
+0002  // 029: pair 1 n inputs: ~(A.B) vs ~A.~B
+0001  // 02A: pair 1 n outputs
+005C  // 02B: pair 1 gates A
+0001  // 02C: pair 1 gate count A
+0060  // 02D: pair 1 outputs A
+0067  // 02E: pair 1 gates B
+0003  // 02F: pair 1 gate count B
+0073  // 030: pair 1 outputs B
+0061  // 031: pair 1 signal table
+0003  // 032: pair 2 n inputs: A.(B+C) vs A.B + A.C
+0001  // 033: pair 2 n outputs
+0074  // 034: pair 2 gates A
+0002  // 035: pair 2 gate count A
+007C  // 036: pair 2 outputs A
+0085  // 037: pair 2 gates B
+0003  // 038: pair 2 gate count B
+0091  // 039: pair 2 outputs B
+007D  // 03A: pair 2 signal table
+0002  // 03B: pair 3 n inputs: A xor B vs A+B
+0001  // 03C: pair 3 n outputs
+0092  // 03D: pair 3 gates A
+0001  // 03E: pair 3 gate count A
+0096  // 03F: pair 3 outputs A
+009B  // 040: pair 3 gates B
+0001  // 041: pair 3 gate count B
+009F  // 042: pair 3 outputs B
+0097  // 043: pair 3 signal table
+0004  // 044: pair 0 A gate Y = NOR(A, B)
+0049
+004A
+004B
+004B  // 048: pair 0 A output Y
+0000
+0000
+0000
+0000
+0000
+0000
+0003  // 04F: pair 0 B gate nA = NAND(A, A)
+0049
+0049
+004C
+0003  // 053: pair 0 B gate nB = NAND(B, B)
+004A
+004A
+004D
+0000  // 057: pair 0 B gate Y = AND(nA, nB)
+004C
+004D
+004E
+004E  // 05B: pair 0 B output Y
+0003  // 05C: pair 1 A gate Y = NAND(A, B)
+0061
+0062
+0063
+0063  // 060: pair 1 A output Y
+0000
+0000
+0000
+0000
+0000
+0000
+0003  // 067: pair 1 B gate nA = NAND(A, A)
+0061
+0061
+0064
+0003  // 06B: pair 1 B gate nB = NAND(B, B)
+0062
+0062
+0065
+0000  // 06F: pair 1 B gate Y = AND(nA, nB)
+0064
+0065
+0066
+0066  // 073: pair 1 B output Y
+0001  // 074: pair 2 A gate o = OR(B, C)
+007E
+007F
+0080
+0000  // 078: pair 2 A gate Y = AND(A, o)
+007D
+0080
+0081
+0081  // 07C: pair 2 A output Y
+0000
+0000
+0000
+0000
+0000
+0000
+0000
+0000
+0000  // 085: pair 2 B gate ab = AND(A, B)
+007D
+007E
+0082
+0000  // 089: pair 2 B gate ac = AND(A, C)
+007D
+007F
+0083
+0001  // 08D: pair 2 B gate Y = OR(ab, ac)
+0082
+0083
+0084
+0084  // 091: pair 2 B output Y
+0002  // 092: pair 3 A gate Y = XOR(A, B)
+0097
+0098
+0099
+0099  // 096: pair 3 A output Y
+0000
+0000
+0000
+0000
+0001  // 09B: pair 3 B gate Y = OR(A, B)
+0097
+0098
+009A
+009A  // 09F: pair 3 B output Y
